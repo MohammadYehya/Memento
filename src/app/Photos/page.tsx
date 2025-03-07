@@ -1,3 +1,5 @@
+import SignOutButton from "@/components/myui/SignOutButton";
+
 export default function Photos() {
     return (
         <main>
@@ -7,7 +9,7 @@ export default function Photos() {
                 </div>
             </div>
             <div>
-                
+                <SignOutButton />
             </div>
         </main>
     )
