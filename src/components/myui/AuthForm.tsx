@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/myutils";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
 export default function AuthForm() {
@@ -8,20 +9,32 @@ export default function AuthForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const router = useRouter();
 
   async function handleSignUp(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const {data, error} = await supabase.auth.signUp({
-        email, password
-    })
-    if (!error){
-        setSubmitted(true)
-    }
-    else console.log(error)
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+    console.log({ error, data });
+    if (!error) {
+      setSubmitted(true);
+    } else console.log(error);
   }
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    console.log({ error, data });
+    if (!error) {
+      router.push("/Photos");
+    } else {
+      setIsSigningIn(false);
+    }
   }
 
   return (
@@ -42,7 +55,7 @@ export default function AuthForm() {
       <p>
         {isSigningIn ? (
           <>
-            Don't have an account?{" "}
+            Dont have an account?
             <button type="button" onClick={() => setIsSigningIn(false)}>
               Sign Up
             </button>
@@ -56,7 +69,9 @@ export default function AuthForm() {
           </>
         )}
       </p>
-      {!isSigningIn && submitted && "Email sent! Check your email to confirm signup!"}
+      {!isSigningIn &&
+        submitted &&
+        "Email sent! Check your email to confirm signup!"}
     </form>
   );
 }
