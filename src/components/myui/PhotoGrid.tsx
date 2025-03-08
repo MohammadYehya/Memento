@@ -1,5 +1,6 @@
 import { SupabaseClient, User } from "@supabase/supabase-js";
 import Photo from "./Photo";
+import { FileObject } from "@supabase/storage-js"
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
@@ -22,7 +23,7 @@ async function fetchUserPhotos(
 }
 
 async function getPhotoUrls(
-  photos: any[],
+  photos: FileObject[],
   user: User | null,
   supabaseServer: SupabaseClient
 ) {
@@ -92,7 +93,7 @@ export default async function PhotoGrid({ favorites = false }) {
           alt={`Photo ${photo.photoName}`}
           width={200}
           height={200}
-          photoName={photo.photoName}
+          photoName={photo.photoName!}
           isFavorited={photo.isFavorited}
         />
       ))}
