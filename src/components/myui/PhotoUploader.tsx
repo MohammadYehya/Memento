@@ -4,8 +4,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, useState } from "react";
 
-type Props = {};
-export default function PhotoUploader({}: Props) {
+export default function PhotoUploader() {
   const [uploading, setUploading] = useState(false);
   const router = useRouter()
   async function handlefileupload(event: ChangeEvent<HTMLInputElement>) {
