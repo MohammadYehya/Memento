@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-export async function addOrRemoveFromFavorites(formData: any){
+export async function addOrRemoveFromFavorites(formData: any) : Promise<any>{
     const photoName  = formData.get('photoName')
     const isFavorited = formData.get('isFavorited')
 
