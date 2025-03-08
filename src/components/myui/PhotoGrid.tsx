@@ -88,7 +88,7 @@ export default async function PhotoGrid({ favorites = false }) {
       {displayedPhotos.map((photo) => (
         <Photo
           key={photo.photoName}
-          src={photo.url}
+          src={photo.url!}
           alt={`Photo ${photo.photoName}`}
           width={200}
           height={200}
