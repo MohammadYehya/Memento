@@ -17,7 +17,7 @@ function extractFilePath(url: string) {
   return "user_uploads/" + filePath;
 }
 
-export async function deletePhoto(formData: any) {
+export async function deletePhoto(formData: any) : Promise<any> {
   const src = formData.get("photoPath");
   const filePath = extractFilePath(src);
   const cookieStore = await cookies();
