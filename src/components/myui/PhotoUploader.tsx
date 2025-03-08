@@ -1,11 +1,13 @@
 "use client";
 
 import { supabase } from "@/lib/supabaseClient";
+import { useRouter } from "next/navigation";
 import { ChangeEvent, SyntheticEvent, useState } from "react";
 
 type Props = {};
 export default function PhotoUploader({}: Props) {
   const [uploading, setUploading] = useState(false);
+  const router = useRouter()
   async function handlefileupload(event: ChangeEvent<HTMLInputElement>) {
     try {
       setUploading(true);
@@ -19,7 +21,6 @@ export default function PhotoUploader({}: Props) {
         throw new Error("User not authenticated for photo upload!");
       }
       const filePath = `user_uploads/${user.id}/${fileName}`;
-      console.log(user.id)
       const { error } = await supabase.storage
         .from("photos")
         .upload(filePath, file);
@@ -27,6 +28,14 @@ export default function PhotoUploader({}: Props) {
       if (error) {
         throw error;
       }
+      await fetch('/api/revalidate', {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({path: '/Photos'})
+      })
+      router.refresh()
     } catch (err) {
       console.log(err);
     } finally {
