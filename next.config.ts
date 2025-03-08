@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
         {
             protocol: 'https',
-            hostname: 'usorrfcbmcdvpnlnenah.supabase.co'
+            hostname: `${process.env.NEXT_PUBLIC_SUPABASE_URL!}`.split('//')[1]
         }
     ]
 }
