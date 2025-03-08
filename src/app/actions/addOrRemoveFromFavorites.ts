@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-export async function addOrRemoveFromFavorites(formData: any) : Promise<any>{
+export async function addOrRemoveFromFavorites(formData: FormData) : Promise<void>{
     const photoName  = formData.get('photoName')
     const isFavorited = formData.get('isFavorited')
 
@@ -29,7 +29,10 @@ export async function addOrRemoveFromFavorites(formData: any) : Promise<any>{
 
     const {data: {user}} = await supabase.auth.getUser();
 
-    if (!user) return {success: false, error: 'User is not authenticated'}
+    if (!user) {
+        // return {success: false, error: 'User is not authenticated'}
+        return
+    }
 
     if (isFavorited === 'true'){
         const {error} = await supabase
@@ -37,7 +40,8 @@ export async function addOrRemoveFromFavorites(formData: any) : Promise<any>{
             .delete()
             .match({user_id: user.id, photo_name: photoName})
         if (error){
-            return {success: false, error}
+            // return {success: false, error: error.message}
+            return
         }
     } else {
         const {error} = await supabase
@@ -45,11 +49,13 @@ export async function addOrRemoveFromFavorites(formData: any) : Promise<any>{
             .insert([{user_id: user.id, photo_name: photoName}])
         
         if (error){
-                return {success: false, error}
+                // return {success: false, error: error.message}
+                return
             }
     }
     revalidatePath('/Photos')
     revalidatePath('/Favorites')
 
-    return {success: true}
+    // return {success: true, error: null}
+    return
 }
