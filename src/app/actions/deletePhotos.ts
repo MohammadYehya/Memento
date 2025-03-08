@@ -4,8 +4,8 @@ import { createServerClient } from "@supabase/ssr";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-function extractFilePath(url: string) {
-  const parts = url.split("/user_uploads/");
+function extractFilePath(url: FormDataEntryValue ) {
+  const parts = url.toString().split("/user_uploads/");
   if (parts.length < 2) {
     console.error("Invalid URL format");
     return "";
@@ -17,9 +17,9 @@ function extractFilePath(url: string) {
   return "user_uploads/" + filePath;
 }
 
-export async function deletePhoto(formData: any) : Promise<any> {
+export async function deletePhoto(formData: FormData) : Promise<void> {
   const src = formData.get("photoPath");
-  const filePath = extractFilePath(src);
+  const filePath = extractFilePath(src!);
   const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -42,10 +42,12 @@ export async function deletePhoto(formData: any) : Promise<any> {
   const { error } = await supabase.storage.from("photos").remove([filePath]);
   console.log({ error });
   if (error) {
-    return { success: false, error };
+    // return { success: false, error: error?.message };
+    return
   }
   revalidatePath("/Photos");
   revalidatePath("/Favorites");
 
-  return { success: true };
+  // return { success: true , error: null};
+  return 
 }
