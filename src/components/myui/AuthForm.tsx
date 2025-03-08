@@ -1,6 +1,6 @@
 "use client";
 
-import { supabase } from "@/lib/myutils";
+import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
