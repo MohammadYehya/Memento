@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 
-export default function PhotoModal({ src, alt, onClose }: any) {
+export default function PhotoModal({ src, alt, onClose }: {src: string | null; alt: string; onClose: () => void}) {
   if (!src) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-80 flex justify-center items-center z-50">
