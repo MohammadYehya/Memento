@@ -2,7 +2,7 @@
 
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
-import { ChangeEvent, SyntheticEvent, useState } from "react";
+import { ChangeEvent, useState } from "react";
 
 type Props = {};
 export default function PhotoUploader({}: Props) {
@@ -43,15 +43,18 @@ export default function PhotoUploader({}: Props) {
     }
   }
   return (
-    <label htmlFor="photo-upload">
-      {uploading ? "Uploading..." : "Upload Photo"}
-      <input
-        type="file"
-        id="photo-upload"
-        onChange={(e) => handlefileupload(e)}
-        disabled={uploading}
-        className="hidden"
-      />
-    </label>
+    <label
+         htmlFor="photo-upload"
+         className="cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg m-4"
+         >
+            {uploading ? 'Uploading...' : 'Upload Photo'}
+            <input 
+            type="file" 
+            id="photo-upload" 
+            onChange={handlefileupload}
+            disabled={uploading}
+            className="hidden"
+            />
+         </label>
   );
 }
