@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
+    <img src="gitassets/Memento.webp" alt="Memento Logo" width="150" height="150"/>
 
-## Getting Started
+# Memento
+![NextJS](https://img.shields.io/badge/NextJS-black?logo=next.js&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-00BBFF.svg?logo=tailwindcss&logoColor=white)
+![ShadCNUI](https://img.shields.io/badge/Shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)
+<br>
+![Last Commit](https://img.shields.io/github/last-commit/mohammadyehya/Memento)
+![Issues](https://img.shields.io/github/issues/mohammadyehya/Memento)
+![Contributors](https://img.shields.io/github/contributors/mohammadyehya/Memento)
+![Stars](https://img.shields.io/github/stars/mohammadyehya/Memento)
+</div>
 
-First, run the development server:
+**Memento** is a user-friendly web application that allows users to sign in, upload photos, and save favorites—making it easier to preserve and relive cherished memories.
+
+---
+
+### Table of Contents
+
+- [Installation](#installation)
+- [SupabaseSetup](#supabasesetup)
+- [Images](#images)
+- [Credits](#credits)
+
+---
+
+### Installation
+
+1. Clone the Repository 
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/MohammadYehya/Memento.git
+cd Memento
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies
+```bash
+npm i
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Set up a Supabase Project to generate URL & Key to put in .env.local
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Start the application
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+### SupabaseSetup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Set the Email Template link
+```
+{{ .SiteURL }}/api/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .SiteURL }}
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. Create new prviate bucket and add policies
+```postgresql
+SELECT, authenticated, ((bucket_id = 'photos'::text) AND (auth.uid() IS NOT NULL) AND (name ~~ (('user_uploads/'::text || auth.uid()) || '/%'::text)))
 
-## Deploy on Vercel
+INSERT, authenticated, ((bucket_id = 'photos'::text) AND (auth.uid() IS NOT NULL) AND (name ~~ (('user_uploads/'::text || auth.uid()) || '/%'::text)))
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+DELETE, authenticated, ((bucket_id = 'photos'::text) AND ((name ~~ (('user_uploads/'::text || auth.uid()) || '/%'::text)) OR (name ~~ (('user_uploads/'::text || auth.uid()) || '/%/%::text'::text))))
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. Create a Relational Table and set policies in the sql editor
+```postgresql
+create table favorites (
+    id SERIAL primary key,
+    user_id uuid references auth.users (id),
+    photo_name varchar 
+)
+
+create policy insert_favorite on favorites for insert with check (auth.uid() = user_id);
+create policy select_favorite on favorites for select using (auth.uid() = user_id);
+create policy delete_favorite on favorites for delete using (auth.uid() = user_id);
+```
+
+---
+
+### Images
+
+
+
+---
+
+### Contributions  
+Contributions are welcome! If you'd like to contribute:  
+1. Fork the repository  
+2. Create a new branch
+3. Commit changes  
+4. Push and submit a pull request  
+
+---
+
+### Credits
+#### Collaborators
+<a href="https://github.com/mohammadyehya/Memento/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=mohammadyehya/Memento" />
+</a>
+
+---
