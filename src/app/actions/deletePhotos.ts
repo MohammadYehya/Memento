@@ -38,9 +38,7 @@ export async function deletePhoto(formData: FormData) : Promise<void> {
       },
     }
   );
-  console.log({ filePath });
   const { error } = await supabase.storage.from("photos").remove([filePath]);
-  console.log({ error });
   if (error) {
     // return { success: false, error: error?.message };
     return
