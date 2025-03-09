@@ -17,6 +17,9 @@ export default function AuthForm() {
       email,
       password,
     });
+    // Sends a confirmation email to the email provided
+    // To configure redirecting to the proper page, we have to change the email template on Supabase
+    // {{ .SiteURL }}/api/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .SiteURL }}
     console.log({ error, data });
     if (!error) {
       setSubmitted(true);

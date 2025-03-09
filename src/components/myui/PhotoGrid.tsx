@@ -1,6 +1,6 @@
 import { SupabaseClient, User } from "@supabase/supabase-js";
 import Photo from "./Photo";
-import { FileObject } from "@supabase/storage-js"
+import { FileObject } from "@supabase/storage-js";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
@@ -10,6 +10,14 @@ async function fetchUserPhotos(
 ) {
   if (!user) return;
 
+  // For supabase storage to work we need to make a bucket on Supabase
+  // Since each photo is personal, we will make a private bucket
+  // Make a general folder user_uploads
+  // Then we need to add policies to be able to use this PRIVATE bucket through an authenticated user
+  // Creating policies from Scratch
+  // 1. SELECT, authenticated, ((bucket_id = 'photos'::text) AND (auth.uid() IS NOT NULL) AND (name ~~ (('user_uploads/'::text || auth.uid()) || '/%'::text)))
+  // 2. INSERT, authenticated, ((bucket_id = 'photos'::text) AND (auth.uid() IS NOT NULL) AND (name ~~ (('user_uploads/'::text || auth.uid()) || '/%'::text)))
+  // 3. DELETE, authenticated, ((bucket_id = 'photos'::text) AND ((name ~~ (('user_uploads/'::text || auth.uid()) || '/%'::text)) OR (name ~~ (('user_uploads/'::text || auth.uid()) || '/%/%::text'::text))))
   const folderPath = `user_uploads/${user.id}/`;
   const { data, error } = await supabaseServer.storage
     .from("photos")
@@ -45,6 +53,20 @@ async function fetchFavoritePhotos(
   user: User | null,
   supabaseServer: SupabaseClient
 ) {
+  // To store favorites we will create a relational table that stores if an image is favorited
+  // In the sql editor we run this
+  /* 
+    create table favorites (
+    id SERIAL primary key,
+    user_id uuid references auth.users (id),
+    photo_name varchar
+  */
+  // Then we set some policies
+  /*
+    create policy insert_favorite on favorites for insert with check (auth.uid() = user_id);
+    create policy select_favorite on favorites for select using (auth.uid() = user_id);
+    create policy delete_favorite on favorites for delete using (auth.uid() = user_id);
+*/
   const { data, error } = await supabaseServer
     .from("favorites")
     .select("photo_name")
